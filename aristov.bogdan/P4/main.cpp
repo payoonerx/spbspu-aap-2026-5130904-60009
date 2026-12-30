@@ -6,7 +6,7 @@
 namespace aristov {
   char * replaceSym(char * dest, const char * src, char from, char to)
   {
-    size_t i = 0;
+    std::size_t i = 0;
     for (; src[i] != '\0'; ++i) {
       dest[i] = (src[i] == from) ? to : src[i];
     }
@@ -16,9 +16,9 @@ namespace aristov {
 
   char * uniTwo(char * dest, const char * first, const char * second)
   {
-    size_t i = 0;
-    size_t j = 0;
-    size_t k = 0;
+    std::size_t i = 0;
+    std::size_t j = 0;
+    std::size_t k = 0;
     while (first[i] != '\0' && second[j] != '\0') {
       dest[k++] = first[i++];
       dest[k++] = second[j++];
@@ -35,20 +35,23 @@ namespace aristov {
 
   char * readLine(std::istream & in)
   {
-    const size_t initial_capacity = 16;
-    size_t capacity = initial_capacity;
-    size_t size = 0;
+    const std::size_t initial_capacity = 16;
+    const std::size_t growth_factor = 2;
+    std::size_t capacity = initial_capacity;
+    std::size_t size = 0;
     char * buf = new (std::nothrow) char[capacity];
     if (!buf) {
       return nullptr;
     }
     char c = '\0';
-    while (in.get(c) && c != '\n') {
+    in >> std::noskipws;
+    while (in >> c && c != '\n') {
       if (size + 1 >= capacity) {
-        const size_t new_capacity = capacity * 2;
+        const std::size_t new_capacity = capacity * growth_factor;
         char * const bigger = new (std::nothrow) char[new_capacity];
         if (!bigger) {
           delete[] buf;
+          in >> std::skipws;
           return nullptr;
         }
         std::memcpy(bigger, buf, size);
@@ -58,6 +61,7 @@ namespace aristov {
       }
       buf[size++] = c;
     }
+    in >> std::skipws;
     buf[size] = '\0';
     return buf;
   }
@@ -65,7 +69,7 @@ namespace aristov {
 
 int main()
 {
-  const char * const second_literal = "def_";
+  const char * const second_literal = "def ";
   const char from = 'c';
   const char to = 'b';
 
@@ -75,13 +79,13 @@ int main()
     return 1;
   }
 
-  const size_t len1 = std::strlen(input);
+  const std::size_t len1 = std::strlen(input);
   if (len1 == 0 && std::cin.fail()) {
     std::cerr << "Error: empty input\n";
     delete[] input;
     return 1;
   }
-  const size_t len2 = std::strlen(second_literal);
+  const std::size_t len2 = std::strlen(second_literal);
 
   char * const result10 = new (std::nothrow) char[len1 + 1];
   char * const result12 = new (std::nothrow) char[len1 + len2 + 1];
